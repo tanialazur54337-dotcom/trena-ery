@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Голосні та приголосні звуки</title>
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#e7f0ff,#f8edff);
+  color:#28334a;
+}
+.container {
+  max-width:850px;
+  margin:auto;
+  background:white;
+  padding:28px;
+  border-radius:22px;
+  box-shadow:0 8px 30px #263b601c;
+}
+header {
+  text-align:center;
+  padding:20px;
+  background:#e9eaff;
+  border-radius:18px;
+  margin-bottom:24px;
+}
+h1 {color:#5146a5;margin:5px}
+.subtitle {color:#68728a}
+.student {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:18px 0;
+}
+input[type=text] {
+  padding:12px;
+  border:1px solid #cbd1e5;
+  border-radius:10px;
+  flex:1;
+  min-width:180px;
+  font-size:15px;
+}
+.task {
+  background:#f8f9ff;
+  padding:20px;
+  border-radius:15px;
+  margin:18px 0;
+  border-left:5px solid #8175d5;
+}
+h2 {font-size:19px;color:#5146a5}
+.question {margin:15px 0;line-height:1.7}
+select {
+  padding:8px;
+  border:1px solid #cbd1e5;
+  border-radius:8px;
+  background:white;
+  font-size:15px;
+}
+.options {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:12px 0;
+}
+.options label {
+  background:#eeeefe;
+  padding:9px 13px;
+  border-radius:9px;
+  cursor:pointer;
+}
+button {
+  border:0;
+  padding:13px 20px;
+  border-radius:11px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:7px 4px;
+}
+.check {background:#6558bd;color:white}
+.copy {background:#168b72;color:white}
+.reset {background:#e9eaf2;color:#39445b}
+button:hover {opacity:.85}
+.result {
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+  margin:20px 0;
+  color:#5146a5;
+}
+.correct {color:#168b55}
+.wrong {color:#d34b4b}
+.feedback {font-size:14px;margin-top:5px}
+footer {text-align:center;color:#8991a5;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div style="font-size:38px">🔤 📚</div>
+  <h1>Звуковий детектив</h1>
+  <h3>Голосні та приголосні звуки</h3>
+  <p class="subtitle">Робочий аркуш з української мови · 5 клас</p>
+</header>
+
+<div class="student">
+  <input type="text" id="name" placeholder="Прізвище та ім'я">
+  <input type="text" id="class" placeholder="Клас">
+</div>
+
+<div class="task">
+<h2>🟣 Вправа 1. Обери правильну відповідь</h2>
+<p>Скільки голосних звуків в українській мові?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="6"> 6</label>
+<label><input type="radio" name="q1" value="10"> 10</label>
+<label><input type="radio" name="q1" value="33"> 33</label>
+</div>
+</div>
+
+<div class="task">
+<h2>🟢 Вправа 2. Розподіли звуки</h2>
+<p>Обери, до якої групи належить кожен звук.</p>
+<div id="classification"></div>
+</div>
+
+<div class="task">
+<h2>🔵 Вправа 3. Знайди зайве</h2>
+<p>У якому рядку всі звуки — голосні?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> [а], [о], [у], [м]</label>
+<label><input type="radio" name="q3" value="b"> [а], [е], [и], [і]</label>
+<label><input type="radio" name="q3" value="c"> [б], [д], [ж], [з]</label>
+</div>
+</div>
+
+<div class="task">
+<h2>🟠 Вправа 4. Дослідник слів</h2>
+<p>Визнач кількість голосних звуків у кожному слові.</p>
+<div id="words"></div>
+</div>
+
+<div class="task">
+<h2>🟡 Вправа 5. Правда чи неправда?</h2>
+<div id="truth"></div>
+</div>
+
+<div style="text-align:center">
+<button class="check" onclick="checkAnswers()">Перевірити відповіді ✓</button>
+<button class="reset" onclick="resetAll()">Почати спочатку ↻</button>
+</div>
+
+<div class="result" id="result"></div>
+
+<div class="task">
+<h2>👩‍🏫 Для вчителя</h2>
+<p>Натисни кнопку, щоб скопіювати правильні відповіді до всіх вправ.</p>
+<button class="copy" onclick="copyAnswers()">📋 Скопіювати відповіді вчителю</button>
+<p id="copyStatus" class="feedback"></p>
+</div>
+
+<footer>
+  Українська мова · Навчайся із задоволенням! 🌸
+</footer>
+
+</div>
+
+<script>
+const sounds = ["[а]","[б]","[і]","[м]","[о]","[с]","[у]","[р]"];
+const words = [
+  ["мама",2],
+  ["школа",2],
+  ["Україна",4],
+  ["сонце",2],
+  ["калина",3]
+];
+const statements = [
+  ["В українській мові є 6 голосних звуків.","true"],
+  ["Голосні звуки утворюються за допомогою голосу.","true"],
+  ["Приголосні звуки можна проспівати без перешкод.","false"],
+  ["Звук [а] — голосний.","true"]
+];
+
+document.getElementById("classification").innerHTML =
+sounds.map((s,i)=>`
+<div class="question">
+<b>${s}</b>
+<select id="s${i}">
+<option value="">Обери групу</option>
+<option value="v">Голосний</option>
+<option value="p">Приголосний</option>
+</select>
+</div>`).join("");
+
+document.getElementById("words").innerHTML =
+words.map((w,i)=>`
+<div class="question">
+<b>${w[0]}</b> —
+<select id="w${i}">
+<option value="">Обери</option>
+${[1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join("")}
+</select>
+голосних звуків
+</div>`).join("");
+
+document.getElementById("truth").innerHTML =
+statements.map((s,i)=>`
+<div class="question">
+${i+1}. ${s[0]}
+<select id="t${i}">
+<option value="">Обери</option>
+<option value="true">Правда</option>
+<option value="false">Неправда</option>
+</select>
+</div>`).join("");
+
+function checkAnswers(){
+ let score=0, total=1+8+1+5+4;
+ let details=[];
+
+ function radio(name,correct,label){
+  let selected=document.querySelector(`input[name="${name}"]:checked`);
+  let ok=selected && selected.value===correct;
+  if(ok) score++;
+  details.push(label+": "+(ok?"правильно":"неправильно"));
+ }
+
+ radio("q1","6","Вправа 1");
+ radio("q3","b","Вправа 3");
+
+ sounds.forEach((s,i)=>{
+  let correct=["v","p","v","p","v","p","v","p"][i];
+  let ok=document.getElementById("s"+i).value===correct;
+  if(ok)score++;
+  details.push(s+": "+(ok?"правильно":"неправильно"));
+ });
+
+ words.forEach((w,i)=>{
+  let ok=document.getElementById("w"+i).value==w[1];
+  if(ok)score++;
+  details.push(w[0]+": "+(ok?"правильно":"неправильно"));
+ });
+
+ statements.forEach((s,i)=>{
+  let ok=document.getElementById("t"+i).value===s[1];
+  if(ok)score++;
+  details.push("Твердження "+(i+1)+": "+(ok?"правильно":"неправильно"));
+ });
+
+ document.getElementById("result").innerHTML=
+ `Твій результат: ${score} із ${total} балів 🌟<br>
+ <span style="font-size:15px">${score===total?"Чудова робота! Усі відповіді правильні!":score>=total/2?"Гарна робота! Переглянь помилки.":"Спробуй ще раз! У тебе все вийде!"}</span>`;
+ window.studentDetails=details;
+}
+
+function copyAnswers(){
+ const answerKey =
+`РОБОЧИЙ АРКУШ: ГОЛОСНІ ТА ПРИГОЛОСНІ ЗВУКИ
+Учень: ${document.getElementById("name").value || "Не вказано"}
+Клас: ${document.getElementById("class").value || "Не вказано"}
+
+Вправа 1: 6 голосних звуків.
+Вправа 2:
+[а] — голосний
+[б] — приголосний
+[і] — голосний
+[м] — приголосний
+[о] — голосний
+[с] — приголосний
+[у] — голосний
+[р] — приголосний
+
+Вправа 3: рядок Б.
+Вправа 4:
+мама — 2
+школа — 2
+Україна — 4
+сонце — 2
+калина — 3
+
+Вправа 5:
+1. Правда
+2. Правда
+3. Неправда
+4. Правда
+
+Результат учня:
+${document.getElementById("result").innerText || "Роботу ще не перевірено."}
+${window.studentDetails ? window.studentDetails.join("\n") : ""}`;
+
+ navigator.clipboard.writeText(answerKey).then(()=>{
+  document.getElementById("copyStatus").innerText=
+  "✅ Відповіді скопійовано! Можна вставити в документ або повідомлення.";
+ }).catch(()=>{
+  document.getElementById("copyStatus").innerText=
+  "Не вдалося скопіювати автоматично. Спробуй відкрити сторінку через HTTPS.";
+ });
+}
+
+function resetAll(){
+ document.querySelectorAll("input").forEach(x=>{
+  if(x.type==="radio")x.checked=false;
+  else x.value="";
+ });
+ document.querySelectorAll("select").forEach(x=>x.value="");
+ document.getElementById("result").innerText="";
+ document.getElementById("copyStatus").innerText="";
+ window.studentDetails=null;
+}
+</script>
+</body>
+</html>
